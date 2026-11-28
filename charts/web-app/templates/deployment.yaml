@@ -1,3 +1,4 @@
+{{- $hasVolumes := or .Values.writableDirs .Values.externalSecret.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,7 +17,12 @@ spec:
     metadata:
       labels:
         {{- include "web-app.labels" . | nindent 8 }}
+      {{- if .Values.env }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      {{- end }}
     spec:
+      serviceAccountName: {{ include "web-app.serviceAccountName" . }}
       automountServiceAccountToken: false
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
@@ -30,6 +36,11 @@ spec:
           env:
             - name: IMAGE_TAG
               value: {{ .Values.image.tag | quote }}
+          {{- if .Values.env }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "web-app.fullname" . }}
+          {{- end }}
           readinessProbe:
             httpGet:
               path: {{ .Values.probes.path }}
@@ -45,16 +56,21 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          {{- with .Values.writableDirs }}
+          {{- if $hasVolumes }}
           volumeMounts:
-            {{- range $i, $dir := . }}
+            {{- range $i, $dir := .Values.writableDirs }}
             - name: writable-{{ $i }}
               mountPath: {{ $dir.path }}
             {{- end }}
+            {{- if .Values.externalSecret.enabled }}
+            - name: secret
+              mountPath: {{ .Values.externalSecret.mountPath }}
+              readOnly: true
+            {{- end }}
           {{- end }}
-      {{- with .Values.writableDirs }}
+      {{- if $hasVolumes }}
       volumes:
-        {{- range $i, $dir := . }}
+        {{- range $i, $dir := .Values.writableDirs }}
         - name: writable-{{ $i }}
           emptyDir:
             {{- with $dir.sizeLimit }}
@@ -62,5 +78,10 @@ spec:
             {{- else }}
             {}
             {{- end }}
+        {{- end }}
+        {{- if .Values.externalSecret.enabled }}
+        - name: secret
+          secret:
+            secretName: {{ include "web-app.fullname" . }}
         {{- end }}
       {{- end }}

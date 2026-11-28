@@ -38,3 +38,16 @@ securityContext:
     drop: [ALL]
 
 writableDirs: []
+
+env: {}
+
+serviceAccount:
+  create: true
+  name: ""
+
+externalSecret:
+  enabled: false
+  secretStore: ""
+  refreshInterval: 1h
+  mountPath: ""
+  files: []

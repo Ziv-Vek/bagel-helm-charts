@@ -48,6 +48,51 @@
           "sizeLimit": { "type": "string" }
         }
       }
+    },
+    "env": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "create": { "type": "boolean" },
+        "name": { "type": "string" }
+      }
+    },
+    "externalSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "secretStore": { "type": "string" },
+        "refreshInterval": { "type": "string", "minLength": 1 },
+        "mountPath": { "type": "string" },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "remoteKey"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+              "remoteKey": { "type": "string", "minLength": 1 },
+              "remoteProperty": { "type": "string" }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "enabled": { "const": true } }, "required": ["enabled"] },
+      "then": {
+        "required": ["secretStore", "mountPath", "files"],
+        "properties": {
+          "secretStore": { "minLength": 1 },
+          "mountPath": { "pattern": "^/" },
+          "files": { "minItems": 1 }
+        }
+      }
     }
   }
 }
