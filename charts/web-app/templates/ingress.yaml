@@ -1,0 +1,30 @@
+{{- if .Values.ingress.enabled }}
+{{- $global := dig "ingress" "annotations" (dict) (.Values.global | default dict) }}
+{{- $annotations := merge (dict) (deepCopy $global) (deepCopy .Values.ingress.annotations) }}
+{{- $_ := set $annotations "alb.ingress.kubernetes.io/healthcheck-path" (get $annotations "alb.ingress.kubernetes.io/healthcheck-path" | default .Values.probes.path) }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "web-app.fullname" . }}
+  labels:
+    {{- include "web-app.labels" . | nindent 4 }}
+  annotations:
+    {{- toYaml $annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    {{- range $host := .Values.ingress.hosts }}
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          {{- range $path := $.Values.ingress.paths }}
+          - path: {{ $path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "web-app.fullname" $ }}
+                port:
+                  name: http
+          {{- end }}
+    {{- end }}
+{{- end }}

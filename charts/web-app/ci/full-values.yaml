@@ -18,3 +18,18 @@ externalSecret:
     - name: api-token
       remoteKey: test/app/tokens
       remoteProperty: api
+ingress:
+  enabled: true
+  hosts:
+    - app.example.com
+  paths:
+    - /api
+  annotations:
+    alb.ingress.kubernetes.io/group.order: "10"
+global:
+  ingress:
+    annotations:
+      alb.ingress.kubernetes.io/group.name: test
+      alb.ingress.kubernetes.io/load-balancer-name: test-public
+      alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:000000000000:certificate/00000000-0000-0000-0000-000000000000
+      alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-3-2021-06
