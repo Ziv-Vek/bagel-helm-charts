@@ -1,0 +1,7 @@
+image:
+  repository: example.com/web-app
+  tag: sha-0000000
+writableDirs:
+  - path: /tmp
+    sizeLimit: 64Mi
+  - path: /var/cache/app
