@@ -1,0 +1,28 @@
+# --- Helm ---
+# Dependencies downloaded by `helm dependency build` (the umbrella chart packs web-app here).
+# Chart.lock is committed; the packed .tgz files are not. ArgoCD rebuilds them.
+charts/*/charts/
+# Output of `helm package`
+*.tgz
+# Local test renders
+rendered/
+
+# --- Local test values that may hold real values ---
+values-local.yaml
+*.local.yaml
+
+# --- Keys and kubeconfigs (e.g. from the kind install test) ---
+*.pem
+*.key
+kubeconfig
+*.kubeconfig
+
+# --- OS and editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
