@@ -1,0 +1,9 @@
+global:
+  image:
+    tag: sha-0000000
+web:
+  image:
+    repository: example.com/bagel/web
+api:
+  image:
+    repository: example.com/bagel/api

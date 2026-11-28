@@ -1,0 +1,14 @@
+apiVersion: v2
+name: bagel
+description: The Bagel Angle app, the nginx site (web) and the API (api), each deployed with the web-app chart.
+type: application
+version: 0.1.0
+dependencies:
+  - name: web-app
+    alias: web
+    version: 0.1.0
+    repository: file://../web-app
+  - name: web-app
+    alias: api
+    version: 0.1.0
+    repository: file://../web-app

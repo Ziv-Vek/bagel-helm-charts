@@ -1,0 +1,27 @@
+web:
+  probes:
+    path: /healthz
+  writableDirs:
+    - path: /tmp
+      sizeLimit: 64Mi
+  ingress:
+    paths:
+      - /
+    annotations:
+      alb.ingress.kubernetes.io/group.order: "20"
+
+api:
+  probes:
+    path: /api/healthz
+  resources:
+    requests:
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+  externalSecret:
+    mountPath: /etc/bagel/secret
+  ingress:
+    paths:
+      - /api
+    annotations:
+      alb.ingress.kubernetes.io/group.order: "10"

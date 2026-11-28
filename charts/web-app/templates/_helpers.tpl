@@ -20,9 +20,14 @@ app.kubernetes.io/name: {{ include "web-app.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
+{{- define "web-app.imageTag" -}}
+{{- $global := dig "image" "tag" "" (.Values.global | default dict) }}
+{{- required "image.tag or global.image.tag is required" (.Values.image.tag | default $global) }}
+{{- end }}
+
 {{- define "web-app.labels" -}}
 {{ include "web-app.selectorLabels" . }}
-app.kubernetes.io/version: {{ .Values.image.tag | quote }}
+app.kubernetes.io/version: {{ include "web-app.imageTag" . | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{- end }}
