@@ -1,6 +1,12 @@
 image:
   repository: example.com/web-app
   tag: sha-0000000
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+topologySpread:
+  whenUnsatisfiable: DoNotSchedule
 writableDirs:
   - path: /tmp
     sizeLimit: 64Mi
