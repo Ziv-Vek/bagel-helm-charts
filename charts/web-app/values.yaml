@@ -16,13 +16,9 @@ autoscaling:
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 0
-      selectPolicy: Max
       policies:
         - type: Percent
           value: 100
-          periodSeconds: 15
-        - type: Pods
-          value: 2
           periodSeconds: 15
     scaleDown:
       stabilizationWindowSeconds: 300
