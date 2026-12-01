@@ -1,9 +1,9 @@
 dependencies:
 - name: web-app
   repository: file://../web-app
-  version: 0.1.0
+  version: 0.2.0
 - name: web-app
   repository: file://../web-app
-  version: 0.1.0
-digest: sha256:c75eddb270418021c39a376108ff43f3ef0a8dcdac355c674b3c033d47c4107a
-generated: "2026-11-28T22:29:48.5429735+02:00"
+  version: 0.2.0
+digest: sha256:1ea8e90d890fa0d8d8da6ed97b9369ac8c68a29f1dcb6ff97e0a55e5cdb95f43
+generated: "2026-12-01T08:41:06.9485488+02:00"

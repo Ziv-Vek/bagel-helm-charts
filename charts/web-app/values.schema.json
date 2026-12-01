@@ -26,6 +26,7 @@
         "minReplicas": { "type": "integer", "minimum": 1 },
         "maxReplicas": { "type": "integer", "minimum": 1 },
         "targetCPUUtilization": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "targetCPUAverageValue": { "type": "string", "pattern": "^$|^[0-9]+m?$" },
         "behavior": { "type": "object" }
       }
     },

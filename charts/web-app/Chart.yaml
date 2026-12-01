@@ -2,4 +2,4 @@ apiVersion: v2
 name: web-app
 description: A generic chart for one stateless HTTP component, such as a website or an API.
 type: application
-version: 0.1.0
+version: 0.2.0

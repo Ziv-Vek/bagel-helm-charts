@@ -43,7 +43,7 @@ Names are `<release>-<component>`, for example `bagel-web` and `bagel-api`. The 
 | Rollouts | `RollingUpdate`, `maxSurge: 25%`, `maxUnavailable: 0` | Capacity never drops during a rollout. |
 | Shutdown | A 10s `preStop` sleep inside a 30s grace period | The ALB stops routing to a pod before it exits, so rollouts drop no requests. It uses Kubernetes' built-in sleep, so the image needs no shell. |
 | Probes | Readiness every 5s; liveness every 10s, restart after 3 failures | Our health endpoints check nothing else, so both use the same path. |
-| Autoscaling | Off by default. When on: 2–4 pods at 70% of the CPU request; up fast (no window, at most +100% per 15s), down slowly (5-minute window, at most half per minute). `replicas` is left out of the Deployment. | Reacts quickly to load without dropping capacity on a short dip. The HPA owns the replica count. |
+| Autoscaling | Off by default. When on: 2–4 pods at 70% of the CPU request, or at an absolute CPU per pod with `autoscaling.targetCPUAverageValue` (e.g. `540m`); up fast (no window, at most +100% per 15s), down slowly (5-minute window, at most half per minute). `replicas` is left out of the Deployment. | Reacts quickly to load without dropping capacity on a short dip. The HPA owns the replica count. The absolute target is for requests sized for normal traffic: the point to scale out at is then far above the request, and a later change to the request doesn't move it. |
 | Disruption budget | `maxUnavailable: 1`, unhealthy pods always evictable | One pod at a time during node maintenance, without ever blocking a drain at 1 replica or on a crash-looping pod. |
 | Spreading | Across zones (soft by default, `DoNotSchedule` available) and across nodes (soft), counted per rollout | Survives losing a zone or a node, and a rollout's new pods spread too. |
 | Settings | `env` becomes a ConfigMap loaded with `envFrom`, plus a checksum annotation | Pods restart when a setting changes. |
@@ -51,7 +51,7 @@ Names are `<release>-<component>`, for example `bagel-web` and `bagel-api`. The 
 | Ingress | AWS Load Balancer Controller, IP targets, one ALB per cluster (IngressGroup). The API's rule (order 10) is checked before the site's catch-all (order 20). | The ALB routes `/api/*` to the API and everything else to nginx. |
 | ALB defaults | HTTP 80 redirects to HTTPS 443; TLS 1.3 policy; health checks every 5s with 2 checks to change state and a 2s timeout; 10s deregistration delay | A new pod gets traffic in about 10 seconds instead of over a minute, and old pods are released quickly. |
 | ALB annotations | Merged in this order, first wins: `global.ingress.annotations`, the component's `ingress.annotations`, then the health-check path from `probes.path` | Settings for the whole ALB are written once per environment and stay identical for both components. |
-| Validation | `values.schema.json` rejects unknown keys, a missing image, ports below 1024, invalid variable names and non-string annotations. Templates stop on min > max replicas, an HPA without a CPU request, or a `preStop` sleep not shorter than the grace period. | Mistakes stop at render time, before anything reaches a cluster. |
+| Validation | `values.schema.json` rejects unknown keys, a missing image, ports below 1024, invalid variable names and non-string annotations. Templates stop on min > max replicas, a percentage HPA target without a CPU request, or a `preStop` sleep not shorter than the grace period. | Mistakes stop at render time, before anything reaches a cluster. |
 
 ## Test locally
 

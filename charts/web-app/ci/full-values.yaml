@@ -5,6 +5,7 @@ autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 6
+  targetCPUAverageValue: 500m
 topologySpread:
   whenUnsatisfiable: DoNotSchedule
 writableDirs:

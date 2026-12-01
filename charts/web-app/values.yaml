@@ -13,6 +13,7 @@ autoscaling:
   minReplicas: 2
   maxReplicas: 4
   targetCPUUtilization: 70
+  targetCPUAverageValue: ""
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 0

@@ -2,8 +2,8 @@
 {{- if gt (int .Values.autoscaling.minReplicas) (int .Values.autoscaling.maxReplicas) }}
 {{- fail "autoscaling.minReplicas must not be greater than autoscaling.maxReplicas" }}
 {{- end }}
-{{- if not (dig "requests" "cpu" "" .Values.resources) }}
-{{- fail "autoscaling needs resources.requests.cpu: the HPA measures CPU as a percentage of the request" }}
+{{- if and (not .Values.autoscaling.targetCPUAverageValue) (not (dig "requests" "cpu" "" .Values.resources)) }}
+{{- fail "autoscaling needs resources.requests.cpu: the HPA measures CPU as a percentage of the request (or set autoscaling.targetCPUAverageValue)" }}
 {{- end }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -23,8 +23,13 @@ spec:
       resource:
         name: cpu
         target:
+          {{- if .Values.autoscaling.targetCPUAverageValue }}
+          type: AverageValue
+          averageValue: {{ .Values.autoscaling.targetCPUAverageValue | quote }}
+          {{- else }}
           type: Utilization
           averageUtilization: {{ .Values.autoscaling.targetCPUUtilization }}
+          {{- end }}
   behavior:
     {{- toYaml .Values.autoscaling.behavior | nindent 4 }}
 {{- end }}
