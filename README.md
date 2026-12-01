@@ -17,7 +17,7 @@ Later layers win:
 |---|---|---|
 | 1 | `charts/web-app/values.yaml` | Defaults for any component |
 | 2 | `charts/bagel/values.yaml` | What differs between web and api in every environment: health paths, nginx's `/tmp`, the secret mount, routing paths, the API's memory |
-| 3 | `apps/bagel/values-<env>.yaml` in bagel-argo-configs | The environment: image tag, hosts, settings, secret keys, the shared ALB |
+| 3 | `bagel/values-<env>.yaml` in bagel-argo-configs | The environment: image tag, hosts, settings, secret keys, resources and autoscaling, its ALB |
 
 `global.image.tag` sets the image tag for both components, so one value promotes the whole app. A component's own `image.tag` overrides it.
 
@@ -53,6 +53,15 @@ Names are `<release>-<component>`, for example `bagel-web` and `bagel-api`. The 
 | ALB annotations | Merged in this order, first wins: `global.ingress.annotations`, the component's `ingress.annotations`, then the health-check path from `probes.path` | Settings for the whole ALB are written once per environment and stay identical for both components. |
 | Validation | `values.schema.json` rejects unknown keys, a missing image, ports below 1024, invalid variable names and non-string annotations. Templates stop on min > max replicas, a percentage HPA target without a CPU request, or a `preStop` sleep not shorter than the grace period. | Mistakes stop at render time, before anything reaches a cluster. |
 
+## Releases
+
+A release is a Git tag `bagel-<version>`, matching `version` in `charts/bagel/Chart.yaml` (and `charts/web-app/Chart.yaml`). dev's Application follows `main`, so a chart change reaches dev first; staging and production pin a release tag, and move to a new one by a commit in bagel-argo-configs.
+
+| Tag | Adds |
+|---|---|
+| `bagel-0.1.0` | The first release |
+| `bagel-0.2.0` | `autoscaling.targetCPUAverageValue`: an HPA target in absolute CPU per pod |
+
 ## Test locally
 
 Requires [Helm](https://helm.sh/) and [kubeconform](https://github.com/yannh/kubeconform).
@@ -76,4 +85,4 @@ The umbrella has also been installed on [kind](https://kind.sigs.k8s.io/) into a
 |---|---|
 | [bagel](https://github.com/Ziv-Vek/bagel) | The app: site, API, Dockerfiles |
 | [bagel-argo-configs](https://github.com/Ziv-Vek/bagel-argo-configs) | What runs where: the values per environment and the ArgoCD Applications |
-| [bagel-terraform](https://github.com/Ziv-Vek/bagel-terraform) | The AWS and Cloudflare infrastructure, and the main README for the whole assignment |
+| [bagel-terraform](https://github.com/Ziv-Vek/bagel-terraform) | The AWS and Cloudflare infrastructure, and the main README for the whole project |
